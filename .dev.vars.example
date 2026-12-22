@@ -15,5 +15,6 @@ OPENROUTER_API_KEY=
 
 # --- WhatsApp (Meta Cloud API) — optional, only for the webhook path ---
 META_ACCESS_TOKEN=
+# Verifies webhook signatures. Unset = POST /webhook answers 503.
 META_APP_SECRET=
 META_VERIFY_TOKEN=any-string-you-also-paste-into-meta-dashboard

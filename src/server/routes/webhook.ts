@@ -22,13 +22,13 @@ webhook.get("/", (c) => {
 });
 
 webhook.post("/", async (c) => {
+  // Fail closed, like /mcp: without the secret anyone could make us reply.
+  const appSecret = c.env.META_APP_SECRET;
+  if (!appSecret) return c.text("META_APP_SECRET is not configured", 503);
+
   const rawBody = await c.req.text();
 
-  const valid = await verifyMetaSignature(
-    rawBody,
-    c.req.header("x-hub-signature-256"),
-    c.env.META_APP_SECRET,
-  );
+  const valid = await verifyMetaSignature(rawBody, c.req.header("x-hub-signature-256"), appSecret);
   if (!valid) return c.text("invalid signature", 401);
 
   const messages = extractTextMessages(rawBody);

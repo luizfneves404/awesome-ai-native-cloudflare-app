@@ -374,7 +374,8 @@ The webhook contract (get these wrong and you get retry storms):
 
 1. **GET handshake:** echo `hub.challenge` when `hub.verify_token` matches.
 2. **Verify HMAC** (`X-Hub-Signature-256`, SHA-256 over the **raw** body with
-   your app secret) before parsing anything.
+   your app secret) before parsing anything. No secret configured = 503,
+   never "accept everything".
 3. **Dedupe on `message.id`** in KV with a 24h TTL — Meta redelivers
    aggressively on any perceived failure.
 4. **Ack 200 immediately; do all real work in `ctx.waitUntil()`.** Meta times
