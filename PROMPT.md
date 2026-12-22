@@ -110,7 +110,7 @@ prompts/*.md              # system prompts, imported into the bundle as strings
 src/
   server/
     main.ts               # Hono app; also `queue()` / `scheduled()` exports
-    env.ts                # Env interface hand-mirroring wrangler.jsonc
+    env.ts                # Env type: generated bindings + optional secrets
     lib/                  # auth, signatures, small pure helpers
     mcp/                  # server.ts (JSON-RPC), tools.ts (registry), resources.ts (UI)
     routes/               # webhook.ts and friends (one Hono sub-app each)
@@ -124,10 +124,13 @@ tests/                    # bun test — pure functions, no mocks needed
 
 Non-negotiable conventions:
 
-1. **`env.ts` mirrors `wrangler.jsonc` by hand.** Every binding, var, and
-   secret in one interface. Secrets are optional (`?`) so features degrade
-   gracefully when unconfigured (return "not configured" instead of crashing).
-2. **`bun run check` (`tsc --noEmit`) stays green. Always.**
+1. **Binding types are generated, never written by hand.** `wrangler types`
+   reads bindings and vars from `wrangler.jsonc` and secret names from
+   `.dev.vars.example`, and runs as part of `bun run check`, so renaming a
+   binding fails the check instead of production. `env.ts` only marks secrets
+   as optional, so features degrade gracefully when unconfigured (return "not
+   configured" instead of crashing).
+2. **`bun run check` (`wrangler types` + `tsc --noEmit`) stays green. Always.**
 3. **Text imports:** `rules: [{ type: "Text", globs: ["**/*.md", "dist/web/*.html"] }]`
    lets you import markdown prompts and the built SPA as plain strings. This
    one trick removes the need for asset pipelines, template engines, and
@@ -915,7 +918,7 @@ fivedollarstack.com/guide/.
 [ ] Human: Cloudflare account, 2FA, Workers Paid, budget alert, domain;
     agent gets expiring cf-read / cf-write tokens from the keychain (§14)
 [ ] wrangler.jsonc: name, main, nodejs_compat, Text rules, observability
-[ ] env.ts mirroring every binding/var/secret
+[ ] `wrangler types` in `bun run check`; env.ts marks secrets as optional
 [ ] Hono app: /healthz first, then routes
 [ ] mcp/server.ts + tools.ts: start with get_status; add one tool per feature
 [ ] Bearer auth on /mcp (fail closed)

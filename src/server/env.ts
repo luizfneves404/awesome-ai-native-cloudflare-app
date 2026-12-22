@@ -1,29 +1,16 @@
-// The Env contract. This file hand-mirrors wrangler.jsonc: if you add or
-// remove a binding, var, or secret there, update this interface too.
-// Secrets are optional (`?`) so the app degrades gracefully in dev when a
-// feature's secrets aren't configured.
-import type { D1Database, KVNamespace } from "@cloudflare/workers-types";
+// The Env contract. `bun run types` (part of `bun run check`) generates
+// Cloudflare.Env into worker-configuration.d.ts: bindings and vars from
+// wrangler.jsonc, secret names from .dev.vars.example. Never edit that file.
+//
+// A deploy can run without some secrets, so list each one here to make it
+// optional: the app degrades gracefully when a feature isn't configured.
+type SecretName =
+  | "MCP_AUTH_TOKEN"
+  | "ANALYTICS_SALT"
+  | "CF_AI_GATEWAY_TOKEN"
+  | "OPENROUTER_API_KEY"
+  | "META_ACCESS_TOKEN"
+  | "META_APP_SECRET"
+  | "META_VERIFY_TOKEN";
 
-export interface Env {
-  // Bindings (wrangler.jsonc)
-  DB: D1Database;
-  THREADS: KVNamespace;
-  DEDUPE: KVNamespace;
-
-  // Vars (wrangler.jsonc [vars])
-  LLM_PROVIDER?: "openrouter" | "compat";
-  LLM_MODEL?: string;
-  AI_GATEWAY_ACCOUNT_ID?: string;
-  AI_GATEWAY_NAME?: string;
-  META_API_VERSION?: string;
-  META_PHONE_NUMBER_ID?: string;
-
-  // Secrets (.dev.vars / wrangler secret put)
-  MCP_AUTH_TOKEN?: string;
-  ANALYTICS_SALT?: string;
-  CF_AI_GATEWAY_TOKEN?: string;
-  OPENROUTER_API_KEY?: string;
-  META_ACCESS_TOKEN?: string;
-  META_APP_SECRET?: string;
-  META_VERIFY_TOKEN?: string;
-}
+export type Env = Omit<Cloudflare.Env, SecretName> & Partial<Pick<Cloudflare.Env, SecretName>>;

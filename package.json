@@ -6,7 +6,8 @@
     "dev": "vite",
     "dev:worker": "vite build && wrangler dev --port 8787",
     "build": "vite build",
-    "check": "tsc --noEmit",
+    "types": "wrangler types --strict-vars=false --env-file .dev.vars.example",
+    "check": "bun run types && tsc --noEmit",
     "test": "bun test",
     "deploy": "vite build && wrangler deploy",
     "deploy:dry": "vite build && wrangler deploy --dry-run",
@@ -20,7 +21,6 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20250620.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^5.0.0",
