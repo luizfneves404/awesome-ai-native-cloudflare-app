@@ -385,7 +385,7 @@ The webhook contract (get these wrong and you get retry storms):
 Conversation state: KV documents keyed `t:<phone>:<YYYY-MM-DD>` (turn array,
 capped ~30 turns, 30-day TTL). Daily rollover + folding yesterday into a
 rolling `m:<phone>` memory summary gives you long-term memory without a
-database. Send the reply, then persist both turns.
+database. Persist both turns, then send the reply (§11 has the why).
 
 For **slow, non-idempotent** work (multi-message flows, scraping, long agent
 runs) use a **Queue**, not `waitUntil`, with this retry contract: retry only

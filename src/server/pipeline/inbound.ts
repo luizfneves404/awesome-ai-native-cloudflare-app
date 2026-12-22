@@ -63,8 +63,7 @@ export async function handleInbound(env: Env, msg: InboundMessage): Promise<void
     }
     await track(env, "wa_message", { dims: { direction: "in" } });
 
-    await meta.sendTextMessage(msg.from, reply);
-
+    // Persist before sending: if the send fails, the thread still has the turn.
     const now = Date.now();
     const newTurns: Turn[] = [
       { role: "user", content: msg.text, ts: now },
@@ -72,6 +71,8 @@ export async function handleInbound(env: Env, msg: InboundMessage): Promise<void
     ];
     const updated = [...turns, ...newTurns].slice(-MAX_TURNS);
     await env.THREADS.put(key, JSON.stringify(updated), { expirationTtl: THREAD_TTL_SECONDS });
+
+    await meta.sendTextMessage(msg.from, reply);
   } catch (err) {
     // Never rethrow out of waitUntil — Meta already got its 200.
     console.error("inbound pipeline failed", err);
