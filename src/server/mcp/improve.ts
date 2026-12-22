@@ -10,6 +10,7 @@
 // notebook (memory); the agent provides the intelligence. See CLAUDE.md.
 import type { Env } from "../env";
 import { analyticsOverview, DIMENSIONS, type Dimension } from "../lib/analytics";
+import { encodeDims } from "../lib/track";
 import type { ToolDef } from "./tools";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -678,7 +679,7 @@ export const IMPROVE_TOOLS: ToolDef[] = [
       await env.DB.prepare(
         "INSERT INTO events (name, value, dims, ts) VALUES ('tokens_spent', ?, ?, ?)",
       )
-        .bind(tokens, JSON.stringify(dims).slice(0, 512), Date.now())
+        .bind(tokens, encodeDims(dims), Date.now())
         .run();
       const budget = await env.DB.prepare("SELECT * FROM budgets WHERE agent = ?")
         .bind(agent)

@@ -6,12 +6,32 @@
 // call, or the self-improvement loop is blind to it.
 import type { Env } from "../env";
 
+// Fits everything requestDims() captures, including a 200-char referrer and UA.
+const MAX_DIMS_LENGTH = 1024;
+
 export interface TrackOpts {
   value?: number;
   path?: string;
   visitor?: string;
   country?: string;
   dims?: Record<string, string | number | boolean>;
+}
+
+/**
+ * Serialize dims into at most MAX_DIMS_LENGTH characters of valid JSON. Drops
+ * the longest entries when it does not fit: cutting the string instead leaves
+ * malformed JSON, and one such row fails every query that uses json_extract.
+ */
+export function encodeDims(dims: Record<string, unknown>): string {
+  const entries = Object.entries(dims).sort(
+    (a, b) => JSON.stringify(a).length - JSON.stringify(b).length,
+  );
+  let json = JSON.stringify(Object.fromEntries(entries));
+  while (json.length > MAX_DIMS_LENGTH) {
+    entries.pop();
+    json = JSON.stringify(Object.fromEntries(entries));
+  }
+  return json;
 }
 
 export async function track(env: Env, name: string, opts: TrackOpts = {}): Promise<void> {
@@ -25,7 +45,7 @@ export async function track(env: Env, name: string, opts: TrackOpts = {}): Promi
         opts.path ?? null,
         opts.visitor ?? null,
         opts.country ?? null,
-        opts.dims ? JSON.stringify(opts.dims).slice(0, 512) : null,
+        opts.dims ? encodeDims(opts.dims) : null,
         Date.now(),
       )
       .run();
